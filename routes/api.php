@@ -11,4 +11,5 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::get('/generate-products', [ProductGenerater::class, 'generateAndSaveProducts']);
+Route::post('/generate-products', [ProductGenerater::class, 'generateAndSaveProducts'])
+    ->middleware(['admin.auth', 'throttle:5,1']);
