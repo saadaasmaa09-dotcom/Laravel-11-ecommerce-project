@@ -120,9 +120,9 @@ class ProfileController extends Controller
     public function orderDetail($id)
     {
         $user = Auth::user();
-        $order = Order::where('user_id', $user->id)->where('id', $id)->first();
+        $order = Order::where('user_id', $user->id)->where('id', $id)->firstOrFail();
 
-        $orderItems = OrderItem::where('order_id', $id)->get();
+        $orderItems = OrderItem::where('order_id', $order->id)->get();
 
         $data = [
             'order' => $order,
