@@ -202,3 +202,14 @@ public/                      Public assets and entry point
 ## License
 
 This application is built on the Laravel framework and follows the project's existing license and dependency terms.
+
+## Security, Performance & Quality Audit
+
+This repository includes an engineering audit and optimization pass:
+- Installed 5 agent skills under `.claude/skills/` covering security,
+  performance, database optimization, best practices, and testing.
+- Documented audit findings, manual validation, and before/after
+  benchmarks inside `/docs`.
+- Fixed critical/high issues (API route protection, order IDOR,
+  Shop/Admin N+1 queries, helper SQL aggregation, and isolated SQLite
+  feature tests) with clean Git commit history.
