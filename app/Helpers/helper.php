@@ -38,30 +38,26 @@ if (!function_exists('searchProducts')) {
 
 function whishlistedProducts()
 {
-    if (!Auth::check()) {
-        return collect([]); // Return an empty collection if the user is not logged in
-    }
+    $userId = Auth::id();
 
-    return Whishlist::where('user_id', Auth::id())->with('product')->get();
+    return once(function () use ($userId) {
+        if ($userId === null) {
+            return collect([]);
+        }
+
+        return Whishlist::where('user_id', $userId)->with('product')->get();
+    });
 }
 
 function getProductImage($productId)
 {
-    return Product::where('id', $productId)->first();
+    return once(fn () => Product::select('id', 'image')->find($productId));
 }
 
 
 function getAverageRating($productId)
 {
-    $product = Product::find($productId);
-
-    if (!$product) {
-        return 0; // Return 0 if product not found
-    }
-
-    $reviews = CustomerReview::where('product_id', $product->id)
+    return round((float) CustomerReview::where('product_id', $productId)
         ->where('approved', 1)
-        ->get();
-
-    return $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 0;
+        ->avg('rating'), 1);
 }
