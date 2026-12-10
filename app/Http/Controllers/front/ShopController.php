@@ -23,7 +23,6 @@ class ShopController extends Controller
         }
 
         $keyword = $request->input('keyword');
-        $products = searchProducts($keyword); // Using the helper function
 
         $categories = Category::orderBy('name', 'asc')->where('status', 'active')->get();
         $brands = Brand::orderBy('name', 'asc')->where('status', 'active')->get();

@@ -10,7 +10,7 @@ trait ProductList
 {
     public function getProductData(Request $request, $status = null)
     {
-        $query = Product::orderBy('id', 'desc')->with('categories');
+        $query = Product::orderBy('id', 'desc')->with(['categories', 'brands']);
 
         if ($status) {
             $query->where('status', $status);
@@ -21,12 +21,16 @@ trait ProductList
         }
 
         $products = $query->paginate(10);
+        $counts = Product::selectRaw(
+            'COUNT(*) AS total_count, COUNT(CASE WHEN status = ? THEN 1 END) AS published_count, COUNT(CASE WHEN status = ? THEN 1 END) AS draft_count',
+            ['publish', 'draft']
+        )->first();
 
         return [
             'products' => $products,
-            'count' => Product::count(),
-            'publishedCount' => Product::where('status', 'publish')->count(),
-            'draftCount' => Product::where('status', 'draft')->count(),
+            'count' => (int) $counts->total_count,
+            'publishedCount' => (int) $counts->published_count,
+            'draftCount' => (int) $counts->draft_count,
         ];
     }
 }
