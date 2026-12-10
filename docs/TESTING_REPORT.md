@@ -9,3 +9,15 @@
 | Authentication and OTP registration behavior has no feature coverage for OTP delivery/verification, invalid OTP, account creation, avatar uploads, session handling, password changes, account deletion/restoration, or login/logout. | routes/web.php:57-64,68-82; app/Http/Controllers/front/AuthController.php:35-243 | Critical | Add HTTP tests with `Mail::fake()`, `Notification::fake()`, `RefreshDatabase`, file fakes, and session assertions for success and failure paths. |
 | Core customer and administrator routes have almost no HTTP coverage: shop/cart/wishlist/reviews, profile operations, CRUD resources for categories, subcategories, brands, products, shipping, orders, and reviews are not exercised by the current suite. | routes/web.php:37-52,71-91,127-161; tests/Feature/NotificationInboxTest.php:13-34; tests/Feature/ExampleTest.php:13-17 | Critical | Build focused feature tests for each behavior-rich route, authorization middleware, validation failures, and expected database changes; prioritize checkout, authentication, cart, and admin mutations. |
 | External mail, database notifications, and Stripe interactions are not isolated or asserted in the test suite, allowing real configuration, network, or delivery behavior to affect tests. | tests/Feature/OrderStatusHistoryTest.php:16-57; tests/Feature/NotificationInboxTest.php:13-34; app/Http/Controllers/front/CheckoutController.php:174-250; app/Http/Controllers/front/AuthController.php:45-96 | High | Use `Mail::fake()`, `Notification::fake()`, and a mock/payment gateway seam or Stripe fake in relevant tests; assert sent/queued mail and notifications without real external calls. |
+
+## التحقق اليدوي والتفكير النقدي (Task 4)
+
+بعد تشغيل الأمر `php artisan test` وفحص `phpunit.xml`:
+- **نقطة مؤكدة (الأولوية 1):** إعدادات SQLite المعزولة في
+  `phpunit.xml:25-26` معطلة فعلاً، والاختبارات الحالية لا تغطي
+  ثغرات الـ API أو الدفع أو صلاحيات الطلبات.
+- **ملاحظة نقدية (مبالغة جزئية):** التقرير وصف تغطية
+  `OrderStatusHistoryTest.php` بأنها `Critical`، لكن عند تشغيل
+  `php artisan test` نجحت الاختبارات الحالية (`5 passed`,
+  `6 assertions` خلال `4.44s`). الخلل الفعلي هو في غياب اختبارات
+  HTTP للتحقق من المسارات المحمية والدفع، وليس فشل الاختبارات.

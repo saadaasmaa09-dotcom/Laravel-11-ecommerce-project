@@ -9,3 +9,18 @@
 | Stripe failures return the complete exception message to the browser, exposing provider or integration details that should not be sent to untrusted clients. | [app/Http/Controllers/front/CheckoutController.php](app/Http/Controllers/front/CheckoutController.php):184-188 | MEDIUM | Return a generic payment failure response, log the full exception server-side, and expose only a correlation or order identifier if needed for support. |
 | The checkout flow processes payment, creates the order and line items, and decrements stock without a database transaction. An exception after charge or partial persistence can leave a paid order incomplete or stock inconsistently updated. | [app/Http/Controllers/front/CheckoutController.php](app/Http/Controllers/front/CheckoutController.php):172-231 | HIGH | Wrap order creation, line-item insertion, and stock updates in a database transaction, and reconcile payment with order state using an idempotency key or a server-side payment webhook. |
 | Passwords are accepted at only four characters during customer and administrator registration. | [app/Http/Controllers/front/AuthController.php](app/Http/Controllers/front/AuthController.php):33; [app/Http/Controllers/admin/AdminController.php](app/Http/Controllers/admin/AdminController.php):32 | MEDIUM | Enforce a stronger password policy consistently, preferably Laravel's `Password::min(12)->mixedCase()->letters()->numbers()->symbols()` rules. |
+
+## التحقق اليدوي والتفكير النقدي (Task 4)
+
+بعد فتح الملفات المذكورة في VS Code ومراجعة الكود الفعلي:
+- **ثغرة `routes/api.php:14` (مؤكدة – الأولوية 1):** تأكدت من وجود
+  المسار `Route::get('/generate-products', ...)` دون أي Middleware
+  للمصادقة، مما يسمح لأي زائر بالكتابة في قاعدة البيانات.
+- **ثغرة `ProfileController.php:123-125` (مؤكدة – الأولوية 2):**
+  تأكدت أن الدالة تستخدم `first()` دون إيقاف الطلب عند غياب
+  الملكية، ثم تجلب `OrderItem` برقم `$id` مباشرة (ثغرة IDOR).
+- **ملاحظة نقدية (تضارب التصنيف):** صُنّف مسار `generate-products`
+  كـ `High` هنا وكـ `Critical` في تقرير المراجعة، وأرى أن `Critical`
+  أدق لأنه يعدّل قاعدة البيانات دون تسجيل دخول. أما عرض وصف المنتج
+  في `single-product.blade.php:167` فخطورته `Medium` فعلاً لأن
+  المدخلات تأتي من لوحة الأدمن لا من الزوار.

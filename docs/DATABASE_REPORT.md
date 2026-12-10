@@ -14,3 +14,16 @@
 | Wishlist lookups are performed by both `user_id` and `product_id`, but the table has no composite index or uniqueness constraint, so repeated wishlist rows are possible. | database/migrations/2025_02_05_121315_create_whishlists_table.php:16-17 | Medium | Add a unique composite index on `(user_id, product_id)` and use it for add/remove lookups. |
 | Route and filter lookups rely on slugs, but slug columns in products, categories, brands, and subcategories are not indexed or unique. | database/migrations/2025_01_21_090916_create_products_table.php:14; database/migrations/2025_01_18_070037_create_categories_table.php:14; database/migrations/2025_01_19_122516_create_brands_table.php:14; database/migrations/2025_01_18_110226_create_sub_categories_table.php:13 | Medium | Add unique indexes to slug columns used as route/filter identifiers and validate uniqueness in application input. |
 | Admin product listings eagerly load categories but do not eagerly load brands, which are accessed for every row in the listing views. | app/Trait/ProductList.php:8; resources/views/admin/product/list.blade.php:145; resources/views/admin/product/publish.blade.php:145; resources/views/admin/product/draft.blade.php:145 | High | Eager load both `categories` and `brands` for the paginated product query. |
+
+## التحقق اليدوي والتفكير النقدي (Task 4)
+
+بعد مراجعة الكود في `app/Trait/ProductList.php:8` و`helper.php`:
+- **نقص Eager Loading في الأدمن (مؤكدة – الأولوية 1):** السطر 8
+  يحتوي فعلاً على `with('categories')` فقط دون `brands`، كما ينفذ
+  3 استعلامات `count()` منفصلة في كل طلب.
+- **حساب المعدل في الذاكرة (مؤكدة – الأولوية 2):** دالة
+  `getAverageRating` تجلب كل التقييمات عبر `get()` وتحسب المتوسط
+  في PHP بدل SQL `avg()`.
+- **ملاحظة نقدية:** التقرير اقترح إضافة فهارس عديدة في جداول
+  الـ Migrations؛ بعضها مثل `whishlists` و`orders` مهم فعلاً،
+  أما بعض الفهارس المركبة فتأثيرها بسيط حالياً مقارنة بحل N+1.

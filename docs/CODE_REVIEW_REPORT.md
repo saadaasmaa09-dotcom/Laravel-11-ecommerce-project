@@ -14,3 +14,15 @@
 | Review data only validates presence and has no integer/range constraints or product existence check. | `app/Http/Controllers/front/ReviewController.php:15-18`, `app/Http/Controllers/front/ReviewController.php:27-38` | Medium | Require `rating` between 1 and 5 and `product_id` to exist; verify the authenticated user may review that product and enforce duplicate rules. |
 | A nonexistent product slug is dereferenced after `first()` instead of returning a 404. | `app/Http/Controllers/front/ShopController.php:57-61` | Medium | Use `firstOrFail()` or `findOrFail()` and return the framework's 404 response. |
 | Product gallery deletion resolves every gallery image ID globally and can delete an image belonging to a different product. | `app/Http/Controllers/admin/ProductController.php:298-304` | High | Scope each image lookup to the product: `ProductImage::where('product_id', $product->id)->findOrFail($imageId)`. |
+
+## التحقق اليدوي والتفكير النقدي (Task 4)
+
+بعد مقارنة التقرير بالكود الفعلي في المشروع:
+- **المشاكل المؤكدة ذات الأولوية:** ثغرة `routes/api.php:14`،
+  وثغرة `ProfileController.php:123-125`، وغياب الـ Transaction في
+  `CheckoutController.php` كلها موجودة فعلاً في الأسطر المحددة.
+- **نتيجة مبالغ فيها (Overstatement):** صُنّف `config/app.php:42`
+  (`'debug' => (bool) env('APP_DEBUG', true)`) كـ `High`. عند فحص
+  ملف `.env` وجدت أن `APP_DEBUG=true` مضبوطة عمداً للتطوير المحلي
+  على XAMPP؛ لذا خطورتها الفعلية هي `Medium` في بيئة الإنتاج فقط
+  إذا نُسي ملف `.env`.
