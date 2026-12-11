@@ -15,14 +15,10 @@
 | A nonexistent product slug is dereferenced after `first()` instead of returning a 404. | `app/Http/Controllers/front/ShopController.php:57-61` | Medium | Use `firstOrFail()` or `findOrFail()` and return the framework's 404 response. |
 | Product gallery deletion resolves every gallery image ID globally and can delete an image belonging to a different product. | `app/Http/Controllers/admin/ProductController.php:298-304` | High | Scope each image lookup to the product: `ProductImage::where('product_id', $product->id)->findOrFail($imageId)`. |
 
-## التحقق اليدوي والتفكير النقدي (Task 4)
+## المشاكل التي تحتاج الى اصلاح:
+1- رابط توليد المنتجات سطر 14 في ملف route/api.php
+2- عرض طلبات مستخدمين اخرين سطر 123-125 في ملف ProfileController.php
+3- الدفع في CheckoutController الذي يعمل بدون وجود معاملة 
 
-بعد مقارنة التقرير بالكود الفعلي في المشروع:
-- **المشاكل المؤكدة ذات الأولوية:** ثغرة `routes/api.php:14`،
-  وثغرة `ProfileController.php:123-125`، وغياب الـ Transaction في
-  `CheckoutController.php` كلها موجودة فعلاً في الأسطر المحددة.
-- **نتيجة مبالغ فيها (Overstatement):** صُنّف `config/app.php:42`
-  (`'debug' => (bool) env('APP_DEBUG', true)`) كـ `High`. عند فحص
-  ملف `.env` وجدت أن `APP_DEBUG=true` مضبوطة عمداً للتطوير المحلي
-  على XAMPP؛ لذا خطورتها الفعلية هي `Medium` في بيئة الإنتاج فقط
-  إذا نُسي ملف `.env`.
+## نقاط مبالغ فيها:
+APP_DEBUG في ملف config/app.php سطر 42 انكتب إنه High، لكن لما فتحت ملف .env شفت إنها مضبوطة على true عن قصد عشان الشغل المحلي على XAMPP. فخطورتها الفعلية Medium، وتأثيرها بيكون فقط لو نُسي ضبط ملف .env على السيرفر الحقيقي.

@@ -10,15 +10,9 @@
 | Pending and delivered order pages execute a duplicate unpaginated `get()` for all user orders even though only the paginated filtered collection is rendered. | [app/Http/Controllers/front/ProfileController.php](../app/Http/Controllers/front/ProfileController.php):91, [app/Http/Controllers/front/ProfileController.php](../app/Http/Controllers/front/ProfileController.php):108 | MEDIUM | Remove the duplicate unfiltered/all-order queries; paginate only the pending or delivered query when that collection is what the view needs. |
 | Updating a product performs a separate `ProductImage::findOrFail()` query for every image ID submitted for deletion. | [app/Http/Controllers/admin/ProductController.php](../app/Http/Controllers/admin/ProductController.php):297 | MEDIUM | Batch-load the submitted image IDs with `whereIn('id', $request->delete_images)->get()`, then process and delete the loaded records. |
 
-## التحقق اليدوي والتفكير النقدي (Task 4)
 
-بعد مراجعة ملف `app/Helpers/helper.php` (الأسطر 45-64):
-- **تكرار الاستعلامات في العرض (مؤكدة – الأولوية 1):** تأكدت أن
-  دوال `getProductImage()` و`getAverageRating()` تنفذ استعلامات
-  منفصلة على جدولي المنتجات والتقييمات لكل منتج عند استدعائها
-  داخل حلقات Blade في الصفحة الرئيسية والمتجر.
-- **استعلام البحث المهدر (مؤكدة – الأولوية 2):** دالة `shop()`
-  تستدعي `searchProducts()` ثم تتجاهل نتيجتها قبل الترقيم.
-- **ملاحظة نقدية:** التقرير وصف المشاكل بـ `CRITICAL` دون أرقام
-  فعلية لعدد الاستعلامات أو زمن التحميل، لذا سأقيس الأرقام قبل
-  وبعد الإصلاح في المرحلة التالية للتأكد من حجم التحسن الحقيقي.
+## المشاكل التي تحتاج الى اصلاح:
+1- في ملف helper.php سطر 45-64 دالة getProductImage() و دالة getAverageRating() تقوم بتنفيذ استعلامات منفصلة لكل منتج مما يقوم بتبطيء عملية التحميل كلما زادت المنتجات 
+2- في ملف ShopController.php دالة shop تستدعي دالة searchProducts() وتنفذ استعلام ثم تتجاهل نتيجته قبل الترقيم ولي له فائدة
+## نقاط مبالغ فيها:
+التقرير صنف المشاكل على انها Critical دون ذكر ارقام حقيقية لعدد الاستعلامات او زمن التجميل 
